@@ -57,12 +57,13 @@ footer{border-top:1px solid var(--edge);padding:29px 0;color:var(--muted);font-s
 .hero .eyebrow{font-size:.68rem;letter-spacing:.16em}
 .hero h1.profile-name{font-size:clamp(1.85rem,4.2vw,3.15rem);line-height:1.2;letter-spacing:-.025em;margin:12px 0 14px;direction:ltr;text-align:start;width:fit-content;font-weight:750;color:#c9baff}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){.hero h1.profile-name{background:linear-gradient(180deg,#eef4ff 0%,#ff5473 27%,#c38aff 52%,#6da9ff 78%,#d8e5ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}}
+.identity-logo{display:flex;justify-content:center;align-items:center;padding:32px 0 12px}.identity-logo img{display:block;width:min(240px,80%);height:auto;object-fit:contain;border-radius:18px;border:1px solid #bd96566e;box-shadow:0 12px 42px #0007,0 0 26px #bc853320}.brand .personal-logo{width:36px;height:36px;object-fit:cover;border-radius:8px}.brand{gap:10px}@media(max-width:750px){.identity-logo{padding:24px 0 5px}.identity-logo img{width:min(210px,75%)}.brand .personal-logo{width:30px;height:30px}}
 </style>
 </head>
 <body>
 <header><nav class="shell">
-<a href="#home" class="brand" aria-label="Mohamed Murad Home"><span>Mohamed Murad</span></a>
-<div class="links"><a href="#about"><span lang="ar">عني</span><span lang="en">About</span></a><a href="#work"><span lang="ar">مجالات العمل</span><span lang="en">Expertise</span></a><a href="#contact"><span lang="ar">تواصل</span><span lang="en">Contact</span></a><button class="lang" id="language" type="button" aria-label="Switch language">EN</button></div>
+<a href="#home" class="brand" aria-label="Mohamed Murad Home"><img class="personal-logo" src="/assets/logo/murad-horus.webp" width="36" height="36" alt=""><span>Mohamed Murad</span></a>
+<div class="links"><a href="#about"><span>Profile</span></a><a href="#work"><span>Expertise</span></a><a href="#contact"><span lang="ar">تواصل</span><span lang="en">Contact</span></a><button class="lang" id="language" type="button" aria-label="Switch language">EN</button></div>
 </nav></header>
 <main class="shell">
 <section id="home" class="hero"><div>
@@ -72,15 +73,12 @@ footer{border-top:1px solid var(--edge);padding:29px 0;color:var(--muted);font-s
 <p class="note"><span lang="ar">اهتمامي يجمع بين هندسة البرمجيات والذكاء الاصطناعي والتحول الرقمي للعمليات الصناعية والتجارية، مع التركيز على بناء منتجات قابلة للاستخدام.</span><span lang="en">My work spans software engineering, artificial intelligence, and digital systems for industrial and business operations, with a focus on usable products.</span></p>
 <div class="credo"><span lang="ar"><strong>الخيال حقيقة…</strong> وواقع أمامك حين تقرر أن تراه.</span><span lang="en"><strong>Imagination becomes reality</strong> when you choose to see it.</span></div>
 <div class="actions">
-<a class="btn btn-primary" href="#work"><span lang="ar">اكتشف مجالات عملي ←</span><span lang="en">Explore my work →</span></a>
+<a class="btn btn-primary" href="#work"><span lang="ar">استكشف المشاريع ←</span><span lang="en">Explore my work →</span></a>
 <a class="btn btn-secondary" href="/"><span lang="ar">الموقع الرئيسي</span><span lang="en">Main website</span></a>
 </div></div><div class="monogram" aria-label="Mohamed Murad portrait"><img src="/assets/media/mohmd-murad.webp" alt="Mohamed Murad" width="300" height="300" loading="eager" decoding="async"></div></section>
 <div class="line"></div>
-<section id="about" class="sec"><div class="sup">PROFILE / 01</div>
-<h2><span lang="ar">عنّي</span><span lang="en">About</span></h2>
-<p><span lang="ar">هذه مساحتي الشخصية كمطور وصاحب مشروعات تقنية. أعرض فيها اهتماماتي ومنتجاتي البرمجية بعيدًا عن الهوية القانونية والتجارية لأي شركة. التركيز على الجودة، الخصوصية، وتجربة المستخدم.</span><span lang="en">This is my independent developer profile: a space for my technology interests and software products, separate from the legal identity of any company. My priorities include quality, privacy, and user experience.</span></p>
-</section>
-<section id="work" class="sec"><div class="sup">FOCUS / 02</div><h2><span lang="ar">مجالات العمل</span><span lang="en">Areas of focus</span></h2>
+<section id="about" class="sec identity-logo" aria-label="Personal emblem"><img src="/assets/logo/murad-horus.webp" width="240" height="238" alt="Golden Eye of Horus — Mohamed Murad emblem" loading="lazy" decoding="async"></section>
+<section id="work" class="sec"><div class="sup">FOCUS / 02</div><h2><span>Expertise</span></h2>
 <div class="grid">
 <article class="card"><div class="number">01 / AI</div><h3><span lang="ar">تطبيقات الذكاء الاصطناعي</span><span lang="en">AI applications</span></h3><p><span lang="ar">تطوير منتجات تقنية مع الاهتمام بالجودة والخصوصية.</span><span lang="en">Technology development with a focus on quality and privacy.</span></p></article>
 <article class="card"><div class="number">02 / SOFTWARE</div><h3><span lang="ar">تطبيقات الموبايل والويب</span><span lang="en">Mobile & web software</span></h3><p><span lang="ar">تطوير تطبيقات الموبايل والويب.</span><span lang="en">Mobile and web application development.</span></p></article>
