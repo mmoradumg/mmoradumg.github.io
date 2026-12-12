@@ -1,23 +1,28 @@
 name: UMG Cinematic Visual QA
-
 on:
   push:
     branches: [main]
     paths:
+      - '**/*.html'
+      - '**/*.js'
+      - 'assets/**'
+      - 'shop/**'
       - '.github/workflows/visual-qa.yml'
-      - 'index.html'
-      - 'apps/factory/index.html'
-      - 'mohamed/index.html'
+  pull_request:
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - 'assets/**'
+      - 'shop/**'
+      - '.github/workflows/visual-qa.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   visual-qa:
-    name: Screenshot live UMG on iPhone and desktop
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    name: Portal visual QA — mobile and desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,99 +32,122 @@ jobs:
         run: |
           npm --no-save --no-package-lock install playwright@1.55.0
           npx playwright install --with-deps chromium
-      - name: Capture live page and all animated scenes
+      - name: Start exact revision preview
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/umg-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/umg-http.log
+          exit 1
+      - name: Capture and validate portal experiences
         run: |
           mkdir -p screenshots
           cat > /tmp/umg-visual.cjs <<'JS'
-          const { chromium } = require(process.cwd()+'/node_modules/playwright');
+          const { chromium, devices } = require(process.cwd()+'/node_modules/playwright');
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const base = 'http://127.0.0.1:8765';
+          const sectors = ['industry','programs','construction','hospitality','real-estate','digital-marketing'];
+          const routes = ['/', ...sectors.map(s=>'/'+s+'/'), '/shop/', '/mohamed/', '/apps/factory/'];
+          const results = [], failures = [];
           (async()=>{
-            const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-            const errors=[];
-            async function pageFor(width,height,mobile){
-              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:mobile?2:1,isMobile:mobile,hasTouch:mobile});
-              page.on('pageerror',e=>errors.push(e.message));
-              await page.goto('https://umg-eg.com/?visual='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-              await page.locator('#flipbox').waitFor({timeout:10000});
-              await page.waitForTimeout(2200);
-              return page;
+            const browser = await chromium.launch({headless:true});
+            try {
+              for (const [label, options] of [
+                ['mobile', {...devices['iPhone 13'], defaultBrowserType:undefined}],
+                ['desktop', {viewport:{width:1440,height:900}, deviceScaleFactor:1}]
+              ]) {
+                const context = await browser.newContext({...options, reducedMotion:'reduce'});
+                try {
+                  for (const route of routes) {
+                    const name = (route.replace(/^\/|\/$/g,'').replaceAll('/','-') || 'home')+'-'+label;
+                    const page = await context.newPage();
+                    const errors = [];
+                    page.on('pageerror', e=>errors.push(e.message));
+                    page.on('response', r=>{
+                      if(r.url().startsWith(base+'/') && r.status()>=400) errors.push(r.status()+' '+r.url());
+                    });
+                    try {
+                      const response = await page.goto(base+route,{waitUntil:'load',timeout:45000});
+                      assert(response && response.ok(), 'Page HTTP failure');
+                      assert((await page.title()).trim(), 'Missing title');
+                      assert(await page.locator('h1').count(), 'Missing page heading');
+                      await page.evaluate(async()=>{
+                        for(const img of document.images) img.loading='eager';
+                        await Promise.all(Array.from(document.images,img=>img.decode().catch(()=>{})));
+                        await document.fonts.ready;
+                      });
+                      const checkLayout = async()=>{
+                        const state = await page.evaluate(()=>({
+                          overflow: document.documentElement.scrollWidth>innerWidth+3,
+                          broken: Array.from(document.images).filter(i=>!i.complete || !i.naturalWidth).map(i=>i.src)
+                        }));
+                        assert(!state.overflow, 'Horizontal viewport overflow');
+                        assert(!state.broken.length,'Broken images: '+state.broken.join(', '));
+                      };
+                      await page.screenshot({path:'screenshots/'+name+'.png',fullPage:true,animations:'disabled'});
+                      await checkLayout();
+                      if(route==='/' || sectors.some(s=>route==='/'+s+'/')){
+                        await page.locator('#language').click();
+                        assert.equal(await page.locator('html').getAttribute('lang'),'en');
+                        assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+                        await page.locator('#theme').click();
+                        assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+                        await page.screenshot({path:'screenshots/'+name+'-en-light.png',fullPage:true,animations:'disabled'});
+                        await checkLayout();
+                        await page.reload({waitUntil:'load'});
+                        assert.equal(await page.locator('html').getAttribute('lang'),'en');
+                        assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+                        await page.locator('#language').click();
+                        await page.locator('#theme').click();
+                        assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+                        assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+                        if(label==='mobile'){
+                          await page.locator('#menu').click();
+                          assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'true');
+                          await page.keyboard.press('Escape');
+                          assert.equal(await page.locator('#menu').getAttribute('aria-expanded'),'false');
+                        }
+                      } else if(route==='/mohamed/'){
+                        await page.locator('#language').click();
+                        assert.equal(await page.locator('html').getAttribute('lang'),'en');
+                        assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+                        assert(await page.locator('body').isVisible(), 'English profile is hidden');
+                        assert(await page.locator('#language').isVisible(), 'Language switch is hidden in English');
+                        await checkLayout();
+                        await page.screenshot({path:'screenshots/'+name+'-en.png',fullPage:true,animations:'disabled'});
+                        await page.locator('#language').click();
+                        assert.equal(await page.locator('html').getAttribute('lang'),'ar');
+                        assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+                        assert(await page.locator('#language').isVisible(), 'Language switch is hidden in Arabic');
+                      } else if(route==='/apps/factory/'){
+                        assert.match(await page.locator('body').innerText(), /coming soon/i);
+                      }
+                      assert(!errors.length,errors.join(' | '));
+                      results.push({route,viewport:label,status:'pass'});
+                    } catch(error) {
+                      failures.push(name+': '+error.message);
+                      results.push({route,viewport:label,status:'fail',error:error.message});
+                      await page.screenshot({path:'screenshots/'+name+'-failure.png',fullPage:true}).catch(()=>{});
+                    } finally { await page.close(); }
+                  }
+                } finally { await context.close(); }
+              }
+            } finally {
+              await browser.close();
+              fs.writeFileSync('screenshots/report.json',JSON.stringify(results,null,2));
             }
-            let page=await pageFor(390,844,true);
-            for(let i=1;i<=3;i++){
-              await page.screenshot({path:'screenshots/UMG-iPhone-scene-'+i+'.png'});
-              if(i<3){await page.locator('#nextScene').click();await page.waitForTimeout(1050);}
-            }
-            await page.screenshot({path:'screenshots/UMG-iPhone-fullpage.png',fullPage:true});
-            const cubeAnimation=await page.locator('#flipbox').evaluate(el=>getComputedStyle(el).animationName);
-            const faces=await page.locator('.cube-face').count();
-            console.log('Home cube animation',cubeAnimation,'additional faces',faces);
-            if(!cubeAnimation.includes('umg-rotation-360')||faces!==3)throw new Error('360-degree cube missing or inactive');
-            const homePhoto=await page.locator('.portrait-mark img').evaluate(img=>img.complete && img.naturalWidth>0);
-            if(!homePhoto)throw new Error('Home portrait did not load');
-            console.log('iPhone title',await page.title());
-            console.log('iPhone scene',await page.locator('#scene-title').innerText());
-            await page.close();
-            page=await pageFor(1440,900,false);
-            await page.screenshot({path:'screenshots/UMG-desktop.png'});
-            await page.screenshot({path:'screenshots/UMG-desktop-fullpage.png',fullPage:true});
-            console.log('Desktop title',await page.title());
-            // Validate the new coming-soon product and capture it at both viewport sizes.
-            await page.goto('https://umg-eg.com/apps/factory/?visual='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-            await page.locator('.dashboard').waitFor({timeout:10000});
-            await page.waitForTimeout(1200);
-            await page.screenshot({path:'screenshots/UMG-Factory-desktop.png'});
-            await page.screenshot({path:'screenshots/UMG-Factory-desktop-fullpage.png',fullPage:true});
-            if(!(await page.locator('body').innerText()).includes('COMING SOON'))throw new Error('Factory coming soon label missing');
-            await page.close();
-            page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
-            page.on('pageerror',e=>errors.push(e.message));
-            await page.goto('https://umg-eg.com/apps/factory/?visual='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-            await page.locator('.dashboard').waitFor({timeout:10000});
-            await page.waitForTimeout(1300);
-            await page.screenshot({path:'screenshots/UMG-Factory-iPhone.png'});
-            await page.screenshot({path:'screenshots/UMG-Factory-iPhone-fullpage.png',fullPage:true});
-            const hasXScroll=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+3);
-            console.log('Factory iPhone overflow',hasXScroll);
-            if(hasXScroll)throw new Error('Factory overflows iPhone screen');
-            await page.close();
-            // Verify the approved personal-page portrait and slogan.
-            page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
-            page.on('pageerror',e=>errors.push(e.message));
-            await page.goto('https://umg-eg.com/mohamed/?visual='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-            await page.locator('.monogram img').waitFor({timeout:10000});
-            await page.waitForTimeout(1500);
-            await page.screenshot({path:'screenshots/UMG-Mohmd-Profile-iPhone.png'});
-            await page.screenshot({path:'screenshots/UMG-Mohmd-Profile-iPhone-fullpage.png',fullPage:true});
-            const portraitOK=await page.locator('.monogram img').evaluate(img=>img.complete&&img.naturalWidth>0);
-            const sloganOK=await page.locator('.credo').count();
-            const titleOK=(await page.title()).includes('Mohmd Murad');
-            const profileOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+3);
-            console.log('Profile portrait loaded',portraitOK,'slogan',sloganOK,'title',titleOK,'overflow',profileOverflow);
-            if(!portraitOK || !sloganOK || !titleOK || profileOverflow)throw new Error('Profile screenshot verification failed');
-            await page.close();
-            console.log('Page errors',errors.join(' | ')||'none');
-            if(errors.length)process.exitCode=1;
-            await browser.close();
-          })().catch(e=>{console.error(e);process.exitCode=1});
+            console.log(JSON.stringify(results,null,2));
+            if(failures.length) throw new Error(failures.join('\n'));
+          })().catch(error=>{console.error(error);process.exitCode=1});
           JS
           node /tmp/umg-visual.cjs
-      - name: Generate animated iPhone preview
-        if: success()
-        run: |
-          python -m pip install --quiet Pillow
-          python - <<'PY'
-          from PIL import Image,ImageOps,ImageDraw
-          frames=[]
-          for i in (1,2,3):
-              im=Image.open(f'screenshots/UMG-iPhone-scene-{i}.png').convert('RGB')
-              im.thumbnail((480,1020))
-              frames.append(im)
-          frames[0].save('screenshots/UMG-iPhone-animation.gif',save_all=True,append_images=frames[1:],
-                         duration=[1300,1300,1500],loop=0,optimize=True)
-          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: umg-cinematic-visual-preview
           path: screenshots/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
