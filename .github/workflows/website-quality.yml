@@ -3,45 +3,105 @@ on:
   push:
     branches: [main]
     paths:
-      - 'index.html'
+      - '**/*.html'
+      - '**/*.js'
+      - 'assets/**'
       - 'shop/**'
+      - 'CNAME'
       - '.github/workflows/website-quality.yml'
   pull_request:
     paths:
-      - 'index.html'
+      - '**/*.html'
+      - '**/*.js'
+      - 'assets/**'
       - 'shop/**'
+      - 'CNAME'
       - '.github/workflows/website-quality.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Check JavaScript syntax
         run: node --check shop/shop.js
-      - name: Check required pages and navigation
+      - name: Validate portal, sectors and store
         shell: python
         run: |
           from pathlib import Path
-          home=Path("index.html").read_text(encoding="utf-8")
-          shop=Path("shop/index.html").read_text(encoding="utf-8")
-          script=Path("shop/shop.js").read_text(encoding="utf-8")
-          assert Path("CNAME").read_text().strip()=="umg-eg.com"
-          assert 'href="/shop/"' in home
-          assert 'href="/#universes"' in home
-          assert 'id="universes"' in home
-          assert 'id="factory"' in home
-          assert 'id="manufacturing"' in home
-          assert "Mohmd Murad Is different" in home
-          assert "في العمل افتخر" in home
-          assert 'id="products"' in shop
-          assert 'id="drawer"' in shop
-          assert 'id="send-order"' in shop
-          assert 'shop.js' in shop
-          for p in ("drip0","drip6","drip1","drip2","drip3","drip5","coil1","coil3","join","tee","start","fix","end","elbow","valve","saddle","tee63"):
-              assert 'id:"'+p+'"' in script, p
-          assert 'mailto:gm@umg-eg.com' in script
-          print("Website source checks passed")
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, urljoin, unquote
+
+          sectors = ("industry", "programs", "construction", "hospitality", "real-estate", "digital-marketing")
+          pages = ("/", *(f"/{s}/" for s in sectors), "/shop/", "/mohamed/", "/apps/factory/")
+          errors = []
+          def check(condition, message):
+              if not condition:
+                  errors.append(message)
+
+          class Page(HTMLParser):
+              def __init__(self, source):
+                  super().__init__()
+                  self.ids = set()
+                  self.links = []
+                  self.langs = set()
+                  self.attrs = {}
+                  self.feed(source)
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if a.get("id"):
+                      self.ids.add(a["id"])
+                  if a.get("lang"):
+                      self.langs.add(a["lang"])
+                  if tag == "html":
+                      self.attrs = a
+                  if tag == "a" and a.get("href"):
+                      self.links.append(a["href"])
+          def file_for(route):
+              return Path(route.lstrip("/") + "index.html") if route.endswith("/") else Path(route.lstrip("/"))
+          docs = {}
+          for route in pages:
+              p = file_for(route)
+              check(p.is_file(), f"Missing page: {p}")
+              if p.is_file():
+                  docs[route] = Page(p.read_text(encoding="utf-8"))
+          check(Path("CNAME").read_text().strip() == "umg-eg.com", "Incorrect custom domain")
+          for route in ("/", *(f"/{s}/" for s in sectors)):
+              if route not in docs:
+                  continue
+              doc = docs[route]
+              check({"ar", "en"} <= doc.langs, f"Missing bilingual content: {route}")
+              check({"main", "language", "theme", "menu", "navlinks"} <= doc.ids, f"Missing portal controls: {route}")
+              check(doc.attrs.get("dir") == "rtl", f"Incorrect initial text direction: {route}")
+              if route == "/":
+                  check("universes" in doc.ids, "Missing sector overview")
+                  for dest in (*[f"/{s}/" for s in sectors], "/shop/", "/mohamed/"):
+                      check(dest in doc.links, f"Missing homepage link: {dest}")
+              else:
+                  check("/" in doc.links, f"Missing home link: {route}")
+          for route, doc in docs.items():
+              for href in doc.links:
+                  if not href.startswith(("/", "#")) or href.startswith("//"):
+                      continue
+                  target = urlsplit(urljoin(route, href))
+                  path = unquote(target.path)
+                  if path.endswith("/") or not Path(path).suffix:
+                      path = path.rstrip("/") + "/"
+                  p = file_for(path)
+                  check(p.is_file(), f"Broken local link: {route} -> {href}")
+                  if target.fragment and p.is_file() and p.suffix == ".html":
+                      dest = docs.get(path) or Page(p.read_text(encoding="utf-8"))
+                      check(unquote(target.fragment) in dest.ids, f"Broken anchor: {route} -> {href}")
+          shop = docs.get("/shop/")
+          if shop:
+              check({"products", "drawer", "send-order"} <= shop.ids, "Missing store controls")
+          script = Path("shop/shop.js").read_text(encoding="utf-8")
+          for product in ("drip0","drip6","drip1","drip2","drip3","drip5","coil1","coil3","join","tee","start","fix","end","elbow","valve","saddle","tee63"):
+              check('id:"' + product + '"' in script, f"Missing product: {product}")
+          check("mailto:gm@umg-eg.com" in script, "Missing order mailbox")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("Portal, six sectors, local navigation and store checks passed")
