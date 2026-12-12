@@ -113,7 +113,15 @@ jobs:
                       } else if(route==='/mohamed/'){
                         await page.locator('#language').click();
                         assert.equal(await page.locator('html').getAttribute('lang'),'en');
+                        assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+                        assert(await page.locator('body').isVisible(), 'English profile is hidden');
+                        assert(await page.locator('#language').isVisible(), 'Language switch is hidden in English');
+                        await checkLayout();
+                        await page.screenshot({path:'screenshots/'+name+'-en.png',fullPage:true,animations:'disabled'});
                         await page.locator('#language').click();
+                        assert.equal(await page.locator('html').getAttribute('lang'),'ar');
+                        assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+                        assert(await page.locator('#language').isVisible(), 'Language switch is hidden in Arabic');
                       } else if(route==='/apps/factory/'){
                         assert.match(await page.locator('body').innerText(), /coming soon/i);
                       }
