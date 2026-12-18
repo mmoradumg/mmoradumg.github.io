@@ -1,0 +1,15 @@
+/* UMG seasonal accents: Cairo calendar, three-day epochs; preserve base theme. */
+:root{--season-accent:#bfa8ff;--season-ink:#7740d1;--season-bright:#c7b5ff;--season-glow:#9b7be633;--season-strong:#9b7be66b}
+:root[data-season-root]{--pageaccent:var(--season-accent)!important;--accent:var(--season-accent)}:root[data-season-root][data-theme="light"]{--pageaccent:var(--season-ink)!important;--accent:var(--season-ink)}
+:root[data-season-root] .portal-hero:before,:root[data-season-root] .hero:before{background:radial-gradient(ellipse at 90% 0%,var(--season-glow),transparent 60%),radial-gradient(ellipse at 5% 80%,var(--season-glow),transparent 55%)}
+:root[data-season-shop]{--cyan:var(--season-accent);--purple:var(--season-bright)}
+:root[data-season-shop] .hero:before{background:radial-gradient(ellipse 65% 75% at 80% 36%,var(--season-strong),transparent 76%),radial-gradient(ellipse 45% 55% at 5% 70%,var(--season-glow),transparent 75%)}
+:root[data-season-shop] .grad,:root[data-season-shop] .voice-brand{background-image:linear-gradient(95deg,#fff1f7,var(--season-bright),var(--season-accent))}
+:root[data-season-shop] .art{background:radial-gradient(ellipse at 70% 30%,var(--season-strong),transparent 68%),linear-gradient(145deg,#21253d,#11162f)}
+:root[data-season-shop] .product:hover{border-color:var(--season-accent)}
+:root[data-season-shop] .add,:root[data-season-shop] .checkout .primary{background:linear-gradient(130deg,#f9f7ff,var(--season-bright));color:#111226}
+:root[data-season-shop] .checkout .payment-methods{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+:root[data-season-shop] .payment-methods span{font-size:12px;border:1px solid #ffffff38;border-radius:8px;padding:5px 10px}
+:root[data-season-shop] .checkout button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+:root[data-season-shop] .glass{background:linear-gradient(145deg,var(--season-strong),#222943 50%,var(--season-glow))}
+:root[data-season-shop] .orb{background:conic-gradient(from 20deg,var(--season-bright),var(--season-accent),#eef0ff,var(--season-ink),var(--season-bright))}
