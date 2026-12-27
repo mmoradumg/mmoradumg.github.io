@@ -49,8 +49,8 @@ jobs:
           const assert = require('node:assert/strict');
           const fs = require('node:fs');
           const base = 'http://127.0.0.1:8765';
-          const sectors = ['industry','programs','construction','hospitality','real-estate','digital-marketing'];
-          const routes = ['/', ...sectors.map(s=>'/'+s+'/'), '/shop/', '/mohamed/', '/apps/factory/'];
+          const sectors = ['factory','industry','programs','construction','hospitality','real-estate','digital-marketing','education'];
+          const routes = ['/', ...sectors.map(s=>'/'+s+'/'), '/shop/', '/shop/drip-irrigation/', '/shop/plain-irrigation/', '/shop/fittings/', '/shop/prices/', '/industry/baltim/', '/industry/carton/', '/industry/sadat/', '/mohamed/', '/apps/factory/'];
           const results = [], failures = [];
           (async()=>{
             const browser = await chromium.launch({headless:true});

@@ -32,11 +32,12 @@ jobs:
         shell: python
         run: |
           from pathlib import Path
+          import re, json
           from html.parser import HTMLParser
           from urllib.parse import urlsplit, urljoin, unquote
 
-          sectors = ("industry", "programs", "construction", "hospitality", "real-estate", "digital-marketing")
-          pages = ("/", *(f"/{s}/" for s in sectors), "/shop/", "/mohamed/", "/apps/factory/")
+          sectors = ("factory", "industry", "programs", "construction", "hospitality", "real-estate", "digital-marketing", "education")
+          pages = ("/", *(f"/{s}/" for s in sectors), "/shop/", "/shop/drip-irrigation/", "/shop/plain-irrigation/", "/shop/fittings/", "/shop/prices/", "/industry/baltim/", "/industry/carton/", "/industry/sadat/", "/mohamed/", "/apps/factory/")
           errors = []
           def check(condition, message):
               if not condition:
@@ -77,8 +78,8 @@ jobs:
               check({"main", "language", "theme", "menu", "navlinks"} <= doc.ids, f"Missing portal controls: {route}")
               check(doc.attrs.get("dir") == "rtl", f"Incorrect initial text direction: {route}")
               if route == "/":
-                  check("universes" in doc.ids, "Missing sector overview")
-                  for dest in (*[f"/{s}/" for s in sectors], "/shop/", "/mohamed/"):
+                  check("group" in doc.ids, "Missing sector overview")
+                  for dest in (*[f"/{s}/" for s in sectors if s != "industry"], "/shop/"):
                       check(dest in doc.links, f"Missing homepage link: {dest}")
               else:
                   check("/" in doc.links, f"Missing home link: {route}")
@@ -99,9 +100,14 @@ jobs:
           if shop:
               check({"products", "drawer", "send-order"} <= shop.ids, "Missing store controls")
           script = Path("shop/shop.js").read_text(encoding="utf-8")
-          for product in ("drip0","drip6","drip1","drip2","drip3","drip5","coil1","coil3","join","tee","start","fix","end","elbow","valve","saddle","tee63"):
-              check('id:"' + product + '"' in script, f"Missing product: {product}")
-          check("mailto:gm@umg-eg.com" in script, "Missing order mailbox")
+          for product in ("gr16-nowarranty-30","drip6","drip1","drip2","drip3","drip5","coil1","coil3","join","tee","start","fix","end","elbow","valve","saddle","tee63"):
+              check(re.search(r'"id"\s*:\s*"' + re.escape(product) + r'"', script) is not None, f"Missing product: {product}")
+          check("mailto:agouz@umg-eg.com" in script, "Missing order mailbox")
+          check("mailto:gm@umg-eg.com" not in script, "Deprecated order mailbox")
+          check(not re.search(r'<audio\b|id="voice-intro"|speechSynthesis', Path("shop/index.html").read_text(encoding="utf-8")), "Personal audio must not ship")
+          products = json.loads(re.search(r"const products=(\[.*?\]);", script, re.S).group(1))
+          check(len(products) == 62 and len({p["id"] for p in products}) == 62, "Catalog size or duplicate product")
+          check(all(p["price"] > 0 for p in products), "Invalid price")
           if errors:
               raise SystemExit("\n".join(errors))
-          print("Portal, six sectors, local navigation and store checks passed")
+          print("Portal, eight destinations, catalog and navigation checks passed")

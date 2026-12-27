@@ -1,0 +1,51 @@
+/* UMG editorial identity: one visual system across divisions, not separate templates. */
+:root{font-family:Tahoma,Arial,system-ui,sans-serif;--bg:#080a0e;--surface:#11151b;--text:#f3f4f7;--muted:#aeb7c4;--line:#d8dfed25;--accent:#b6c5de;--cta:#e3e9f3;--ctaText:#10131b;--shadow:0 26px 70px #0007;--pageaccent:#b6c5de}
+:root[data-theme=light]{--bg:#f5f6f7;--surface:#fff;--text:#171c25;--muted:#4d5869;--line:#15243e25;--accent:#425c89;--cta:#1a2b46;--ctaText:white;--shadow:0 18px 45px #0002}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden}.wrap{width:min(1440px,calc(100% - 100px));margin-inline:auto}
+.nav,.masthead{background:var(--bg)!important;color:var(--text)!important;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.navin,.mast-inner{min-height:79px;gap:18px}.nav .brand img,.masthead .brand img{padding:0;background:transparent;border:0;border-radius:10px;box-shadow:none;width:44px;height:44px}
+.nav .brand strong,.nav .logo strong{font:800 20px Tahoma,Arial;letter-spacing:.04em;color:var(--text)}.nav .brand small,.nav .logo small{color:var(--muted);letter-spacing:.11em;font-size:10px}
+.nav .links a,.nav .navlinks a{color:var(--text);font-size:13px;font-weight:600}.nav .links a[aria-current=page]{text-decoration:none;border-bottom:1px solid #9caecd;padding-bottom:5px}
+.nav .control,.nav .pill{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:5px}
+.nav .mark{background:transparent;border:0;box-shadow:none;display:grid;place-items:center;border-radius:9px;padding:0}
+.nav .mark img{width:44px;height:44px}
+.sector-page .hero,.editorial-shop .hero{min-height:calc(100svh - 79px);display:flex;align-items:center;padding:52px 0 60px;background:radial-gradient(ellipse at 85% 18%,#17294455,transparent 65%),var(--bg);border-bottom:1px solid var(--line)}
+.sector-page .hero:before,.editorial-shop .hero:before{background:radial-gradient(ellipse at 14% 95%,#7f233227,transparent 52%)}.editorial-shop .hero:after{opacity:.08}
+.sector-page .heroGrid,.editorial-shop .herogrid{width:min(1440px,calc(100% - 100px));grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(28px,5vw,86px);align-items:center}
+.sector-page .heroGrid>*,.editorial-shop .herogrid>*{min-width:0}
+.sector-page .hero .eyebrow,.editorial-shop .hero .eyebrow{display:inline-flex;align-items:center;gap:14px;color:#98abc9;font:700 11px Arial;letter-spacing:.18em}
+.sector-page .hero .eyebrow:before,.editorial-shop .hero .eyebrow:before{content:"";width:44px;height:1px;background:linear-gradient(90deg,#507cf8,#e74762)}
+.sector-page .hero h1,.editorial-shop .hero h1{font-size:clamp(41px,5.3vw,80px);line-height:1.14;color:var(--text);letter-spacing:-.045em;margin:25px 0 20px;font-weight:800}
+.sector-page .hero p,.editorial-shop .hero p{color:var(--muted);font-size:clamp(15px,1.7vw,19px);line-height:1.85;max-width:640px}
+.sector-page .heroArt,.editorial-shop .umg-store-visual{display:block;position:relative;isolation:isolate;min-height:0;padding:0;width:100%;max-width:none;aspect-ratio:1.15;overflow:hidden;border:1px solid #e7efff3d;border-radius:4px;background:var(--surface);box-shadow:var(--shadow)}
+.sector-page .heroArt:before,.sector-page .heroArt:after{display:none}.sector-page .heroArt .sector-art{width:100%;height:100%;aspect-ratio:auto;background-image:var(--sector-image);background-size:cover;background-position:center;filter:saturate(.84) contrast(1.04)}
+.sector-page .heroArt .sector-art:after{background:linear-gradient(135deg,#0b152837,transparent 62%,#080b1645)}
+.sector-page .heroArt:has(.sector-art):after{display:block;position:absolute;content:"";inset:14px;border:1px solid #ffffff27;background:none;pointer-events:none;border-radius:0;z-index:2}
+.sector-page .primary,.editorial-shop .btn:not(.ghost){background:var(--cta);color:var(--ctaText);border:1px solid #d0dee5;padding:11px 21px;border-radius:5px}
+.sector-page .secondary,.sector-page .btn,.editorial-shop .btn{border-radius:5px}.sector-page .secondary{border-color:var(--line);background:var(--surface)}
+.sector-page .section{padding:70px 0;border-bottom:1px solid var(--line)}.sector-page .division,.sector-page .app,.sector-page .product,.sector-page .process li,.sector-page .contactBox,.sector-page .sector-card{background:var(--surface);border:1px solid var(--line);border-radius:5px;box-shadow:none}
+.sector-page .appIcon{border-radius:5px;background:linear-gradient(132deg,#182d4b,#28394c);border:1px solid #94aee630}
+.sector-page .program-identity{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;background:none;max-width:100%}
+.sector-page .program-identity strong{color:var(--text);background:none;font-style:normal;font-size:clamp(22px,3vw,30px)}
+.sector-page .program-identity .role,.sector-page .program-identity em{color:var(--muted)}
+.sector-page .sector-switch a{border-radius:4px}.sector-page .sector-switch a[aria-current=page]{border-color:#a2b9db}
+.sector-page footer,.editorial-shop footer{border-top:1px solid var(--line)}
+.editorial-shop{background:#080a0e!important;color:#f3f4f7;--dim:#b3bdcc;--line:#d8dfed25;--cyan:#b3c8df;--purple:#bccce0;--pink:#e3a7af}
+.editorial-shop .hero .grad,.editorial-shop .logo .grad{color:#e0e7f1;background:none;-webkit-text-fill-color:currentColor}
+.editorial-shop .umg-store-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transform:none;border-radius:0;filter:saturate(.82) contrast(1.05)}
+.editorial-shop .umg-store-visual figcaption{display:none}
+.editorial-shop .shop-door,.editorial-shop .card,.editorial-shop .product{border-radius:5px;background:#11151b;border:1px solid #d8dfed25}
+.editorial-shop .shop-door:hover{border-color:#bac9de}
+.editorial-education .sub-hero{padding:76px 0;min-height:calc(100svh - 79px);display:grid;align-items:center}
+.editorial-education .sub-hero .wrap{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(26px,5vw,76px);align-items:center}
+.editorial-education .education-photo{aspect-ratio:1.15;background:center/cover no-repeat url('/assets/media/signature/education.svg');border:1px solid #ffffff35;box-shadow:var(--shadow);border-radius:4px}
+.editorial-education .education-copy{min-width:0}.editorial-education .sub-hero h1{font-size:clamp(39px,5vw,76px)}
+@media(max-width:1100px){.wrap,.sector-page .heroGrid,.editorial-shop .herogrid{width:calc(100% - 56px)}.nav .links{gap:11px}.nav .links a{font-size:12px}}
+@media(max-width:820px){.wrap,.sector-page .heroGrid,.editorial-shop .herogrid{width:calc(100% - 32px)}.sector-page .heroGrid,.editorial-shop .herogrid,.editorial-education .sub-hero .wrap{grid-template-columns:minmax(0,1fr);gap:25px}.sector-page .hero,.editorial-shop .hero,.editorial-education .sub-hero{min-height:0;padding:35px 0 42px}.sector-page .heroArt,.editorial-shop .umg-store-visual,.editorial-education .education-photo{aspect-ratio:1.3;max-width:none;width:100%}.sector-page .hero h1,.editorial-shop .hero h1{font-size:clamp(36px,9vw,52px)}.sector-page .hero p,.editorial-shop .hero p{font-size:15px}.nav .navin{min-height:66px}.nav .links{background:var(--bg)}.nav .brand strong{font-size:18px}.nav .brand img,.nav .mark img{width:36px;height:36px}.sector-page .section{padding:44px 0}.editorial-shop .logo strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* Shared shop bag glyph formerly supplied by the legacy violet stylesheet. */
+.umg-shop-control{display:inline-grid;place-items:center;padding:9px 11px}.shop-icon{display:block;position:relative;width:17px;height:16px;border:1.5px solid currentColor;border-radius:4px;margin-top:4px}.shop-icon:before{content:"";position:absolute;top:-6px;left:4px;width:6px;height:6px;border:1.5px solid currentColor;border-bottom:0;border-radius:4px 4px 0 0}.editorial-shop .hero h1{font-size:clamp(44px,4.8vw,78px)}.editorial-shop .hero .umg-store-visual{aspect-ratio:1.2}.editorial-shop .hero .umg-store-visual img{object-position:center 62%}
+@media(max-width:820px){.editorial-shop .hero h1{font-size:clamp(35px,8.8vw,50px)}}
+
